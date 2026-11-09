@@ -53,6 +53,21 @@ function MentionText({
   );
 }
 
+function StoryImage({ src, alt }: { src?: string | Blob; alt?: string }) {
+  if (typeof src !== "string" || src.length === 0) return null;
+  return (
+    <figure className="my-8">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={alt ?? ""} className="w-full h-auto bg-muted" />
+      {alt ? (
+        <figcaption className="mt-3 text-center text-[11px] tracking-[0.16em] uppercase text-muted-foreground">
+          {alt}
+        </figcaption>
+      ) : null}
+    </figure>
+  );
+}
+
 function enhanceNodes(
   nodes: ReactNode,
   products: Product[],
@@ -112,9 +127,14 @@ export function BlogMarkdown({ content, products }: BlogMarkdownProps) {
             {withMentions(children)}
           </h3>
         ),
-        p: ({ children }) => (
-          <p className="mb-5">{withMentions(children)}</p>
-        ),
+        p: ({ children }) => {
+          const items = Children.toArray(children);
+          const only = items.length === 1 ? items[0] : null;
+          if (isValidElement(only) && only.type === StoryImage) {
+            return <>{children}</>;
+          }
+          return <p className="mb-5">{withMentions(children)}</p>;
+        },
         li: ({ children }) => <li>{withMentions(children)}</li>,
         ul: ({ children }) => (
           <ul className="list-disc pl-6 mb-5 flex flex-col gap-1.5">{children}</ul>
@@ -137,6 +157,7 @@ export function BlogMarkdown({ content, products }: BlogMarkdownProps) {
         ),
         strong: ({ children }) => <strong>{withMentions(children)}</strong>,
         em: ({ children }) => <em>{withMentions(children)}</em>,
+        img: StoryImage,
       }}
     >
       {content}

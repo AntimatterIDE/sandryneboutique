@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { Check, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,8 @@ import {
   updatePost,
   type PostInput,
 } from "@/app/admin/actions";
+import { HeroImageField } from "@/components/admin/hero-image-field";
+import { StoryPhotos } from "@/components/admin/story-photos";
 import type { Post } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -58,6 +60,7 @@ export function PostForm({ post, products, initialProductIds = [] }: PostFormPro
   const [slugTouched, setSlugTouched] = useState(isEdit);
   const [excerpt, setExcerpt] = useState(post?.excerpt ?? "");
   const [content, setContent] = useState(post?.content ?? "");
+  const contentRef = useRef<HTMLTextAreaElement>(null);
   const [coverImage, setCoverImage] = useState(post?.cover_image ?? "");
   const [published, setPublished] = useState(post?.published ?? false);
   const [productIds, setProductIds] = useState<string[]>(initialProductIds);
@@ -127,7 +130,7 @@ export function PostForm({ post, products, initialProductIds = [] }: PostFormPro
           />
         </div>
 
-        <div className="space-y-1.5">
+        <div className="sm:col-span-2 space-y-1.5">
           <Label htmlFor="slug">Slug</Label>
           <Input
             id="slug"
@@ -141,15 +144,21 @@ export function PostForm({ post, products, initialProductIds = [] }: PostFormPro
           />
         </div>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="cover_image">Cover image URL</Label>
-          <Input
-            id="cover_image"
-            type="url"
+        <div className="sm:col-span-2 space-y-1.5">
+          <Label>Cover photo</Label>
+          <p className="text-xs text-muted-foreground">
+            Shown on the journal index and at the top of the story.
+          </p>
+          <HeroImageField
             value={coverImage}
-            onChange={(e) => setCoverImage(e.target.value)}
-            placeholder="https://…"
-            className="rounded-none"
+            onChange={setCoverImage}
+            buttonLabel="Upload cover photo"
+            successMessage="Cover photo uploaded. Save the post to publish it."
+            emptyLabel="No cover photo yet"
+            alt={title.trim() || "Journal cover preview"}
+            hint="JPG, PNG, or WebP up to 10MB. Export iPhone HEIC photos as JPG or PNG first. Save the post after you upload."
+            frameClassName="relative w-full max-w-xl aspect-3/2 bg-muted overflow-hidden"
+            removeLabel="Remove cover photo"
           />
         </div>
 
@@ -165,15 +174,28 @@ export function PostForm({ post, products, initialProductIds = [] }: PostFormPro
           />
         </div>
 
-        <div className="sm:col-span-2 space-y-1.5">
-          <Label htmlFor="content">Content (Markdown — use ## for section headings)</Label>
+        <div className="sm:col-span-2 space-y-3">
+          <Label htmlFor="content">Story</Label>
+          <p className="text-xs text-muted-foreground">
+            Write in Markdown. Use ## for section headings. Place the cursor where a photo should go, then upload it below.
+          </p>
           <Textarea
             id="content"
+            ref={contentRef}
             value={content}
             onChange={(e) => setContent(e.target.value)}
             rows={16}
             required
             className="rounded-none font-mono text-sm leading-relaxed"
+          />
+          <StoryPhotos
+            content={content}
+            onContentChange={setContent}
+            getInsertionPoint={() => {
+              const field = contentRef.current;
+              if (!field) return { start: content.length, end: content.length };
+              return { start: field.selectionStart, end: field.selectionEnd };
+            }}
           />
         </div>
       </div>

@@ -13,6 +13,12 @@ interface HeroImageFieldProps {
   value: string;
   onChange: (url: string) => void;
   buttonLabel?: string;
+  successMessage?: string;
+  emptyLabel?: string;
+  alt?: string;
+  hint?: string;
+  frameClassName?: string;
+  removeLabel?: string;
 }
 
 function looksLikeImage(file: File): boolean {
@@ -24,6 +30,12 @@ export function HeroImageField({
   value,
   onChange,
   buttonLabel = "Upload hero image",
+  successMessage = "Hero image uploaded. Save the section to publish it.",
+  emptyLabel = "No hero image yet",
+  alt = "Homepage hero preview",
+  hint = "JPG/PNG/WebP up to 10MB (not iPhone HEIC). After uploading, click Save section.",
+  frameClassName = "relative w-full max-w-md aspect-4/5 bg-muted overflow-hidden",
+  removeLabel = "Remove hero image",
 }: HeroImageFieldProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -79,7 +91,7 @@ export function HeroImageField({
       }
 
       onChange(ticket.publicUrl);
-      toast.success("Hero image uploaded. Save the section to publish it.");
+      toast.success(successMessage);
     } catch (error) {
       console.error("Hero image upload failed:", error);
       toast.error("The image upload failed unexpectedly. Please try again.");
@@ -105,11 +117,11 @@ export function HeroImageField({
   return (
     <div className="space-y-3">
       {value ? (
-        <div className="relative w-full max-w-md aspect-4/5 bg-muted overflow-hidden">
-          <Image src={value} alt="Homepage hero preview" fill sizes="400px" className="object-cover" />
+        <div className={frameClassName}>
+          <Image src={value} alt={alt} fill sizes="640px" className="object-cover" />
           <button
             type="button"
-            aria-label="Remove hero image"
+            aria-label={removeLabel}
             onClick={() => onChange("")}
             className="absolute top-2 right-2 bg-background/90 p-1.5 text-foreground"
           >
@@ -117,8 +129,10 @@ export function HeroImageField({
           </button>
         </div>
       ) : (
-        <div className="w-full max-w-md aspect-4/5 bg-muted/50 border border-dashed border-foreground/15 flex items-center justify-center text-sm text-muted-foreground">
-          No hero image yet
+        <div
+          className={`${frameClassName} bg-muted/50 border border-dashed border-foreground/15 flex items-center justify-center text-sm text-muted-foreground`}
+        >
+          {emptyLabel}
         </div>
       )}
 
@@ -158,9 +172,7 @@ export function HeroImageField({
           </Button>
         </div>
       </div>
-      <p className="text-xs text-muted-foreground">
-        JPG/PNG/WebP up to 10MB (not iPhone HEIC). After uploading, click Save section.
-      </p>
+      <p className="text-xs text-muted-foreground">{hint}</p>
     </div>
   );
 }
