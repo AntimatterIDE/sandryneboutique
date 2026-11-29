@@ -5,12 +5,18 @@ export interface DiscountDef {
 }
 
 export const NEW_CUSTOMER_CODE = "NEW10";
+export const CYBER_MONDAY_CODE = "CYBER20";
 
 export const DISCOUNT_CODES: DiscountDef[] = [
   {
     code: NEW_CUSTOMER_CODE,
     percentOff: 10,
     description: "10% off your first order",
+  },
+  {
+    code: CYBER_MONDAY_CODE,
+    percentOff: 20,
+    description: "Cyber Monday — 20% off your order",
   },
 ];
 
