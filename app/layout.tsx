@@ -5,6 +5,8 @@ import CurtainPreloader from "@/components/react-bits/curtain-preloader";
 import { ToasterLazy } from "@/components/ui/toaster-lazy";
 import { JsonLd } from "@/components/seo/json-ld";
 import { organizationJsonLd, webSiteJsonLd } from "@/lib/seo/jsonld";
+import { MetaPixelPageView } from "@/components/seo/meta-pixel-pageview";
+import { META_PIXEL_ID } from "@/lib/meta-pixel";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -113,7 +115,8 @@ export default function RootLayout({
         {children}
         <ToasterLazy />
         <Script id="meta-pixel" strategy="afterInteractive">
-  {`
+          {`
+    if(/(^|\\.)sandryneboutique\\.com$/.test(location.hostname)){
     !function(f,b,e,v,n,t,s)
     {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
     n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -123,10 +126,12 @@ export default function RootLayout({
     s.parentNode.insertBefore(t,s)}
     (window,document,'script',
     'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '2368440723903731');
+    fbq('init', '${META_PIXEL_ID}');
     fbq('track', 'PageView');
+    }
   `}
-</Script>
+        </Script>
+        <MetaPixelPageView />
       </body>
     </html>
   );

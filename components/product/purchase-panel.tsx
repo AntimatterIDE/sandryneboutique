@@ -8,6 +8,7 @@ import { TrustBadges } from "@/components/product/trust-badges";
 import type { Product, ProductVariant } from "@/lib/types";
 import { effectivePrice, formatPrice } from "@/lib/types";
 import { useCart } from "@/lib/store/cart";
+import { trackMetaAddToCart } from "@/lib/meta-pixel";
 import { cn } from "@/lib/utils";
 
 interface PurchasePanelProps {
@@ -133,6 +134,7 @@ export function PurchasePanel({ product }: PurchasePanelProps) {
         },
         quantity
       );
+      trackMetaAddToCart({ productId: product.id, name: product.name, price: unitPrice, quantity });
       return;
     }
 
@@ -157,6 +159,12 @@ export function PurchasePanel({ product }: PurchasePanelProps) {
       },
       quantity
     );
+    trackMetaAddToCart({
+      productId: product.id,
+      name: product.name,
+      price: effectivePrice(product),
+      quantity,
+    });
   };
 
   return (

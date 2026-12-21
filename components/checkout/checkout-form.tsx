@@ -17,6 +17,7 @@ import { isFreeEligibleShippingService } from "@/lib/shipping-services";
 import { checkoutTotals, isAddressQuotable, isGeorgia } from "@/lib/tax";
 import { discountAmount, findDiscount } from "@/lib/discounts";
 import { cartLineKey, cartSubtotal, useCart } from "@/lib/store/cart";
+import { trackMetaPurchase } from "@/lib/meta-pixel";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
 import type { ShippingAddress } from "@/lib/types";
 import { formatPrice } from "@/lib/types";
@@ -301,6 +302,16 @@ export function CheckoutForm({
         });
 
         if (result.ok) {
+          trackMetaPurchase({
+            orderId: result.orderId,
+            // Merchandise value after discount (excludes tax and shipping).
+            value: Math.max(0, currentSubtotal - currentDiscountAmt),
+            contents: currentItems.map((i) => ({
+              id: i.productId,
+              quantity: i.quantity,
+              item_price: i.price,
+            })),
+          });
           clearCart();
           router.push(`/checkout/confirmation?order=${result.orderId}`);
         } else {
